@@ -1,0 +1,81 @@
+{
+  "name": "dsh-plugin-geo-audit",
+  "version": "2.1.0",
+  "type": "module",
+  "main": "./index.js",
+  "description": "GEO (Generative Engine Optimization) website auditor for DeepSeek Harness — 5-pillar authoritative scoring, strict A-F hard-gate caps, zero-drift Keep-Alive P50 engine, 11 AI/search crawlers, RAG chunk simulator, Fix-Pack generator, powered by your configured DSH LLM.",
+  "icon": "icon.svg",
+  "author": "ddyfight",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "geo",
+    "seo",
+    "ai-search",
+    "rag",
+    "eeat",
+    "llms-txt",
+    "schema-org",
+    "website-audit",
+    "cordis"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ddyfight/dsh-plugin-geo-audit.git"
+  },
+  "homepage": "https://github.com/ddyfight/dsh-plugin-geo-audit#readme",
+  "bugs": {
+    "url": "https://github.com/ddyfight/dsh-plugin-geo-audit/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon.svg": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**/*.js",
+    "skill/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/**",
+    "assets/icon-180.png",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/http-fetch.js && node --check lib/html-parser.js && node --check lib/geo-analyzer.js && node --check lib/auditor.js && node --check lib/fix-pack.js && node --check lib/llm-bridge.js && node --check lib/report.js && node --check lib/store.js && node --check lib/tools.js",
+    "test": "node --test test/*.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

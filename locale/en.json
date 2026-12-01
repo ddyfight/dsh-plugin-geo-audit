@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "GEO Site Auditor",
+    "description": "Authoritative 5-pillar GEO (Generative Engine Optimization) website auditor for Chinese & global AI engines: strict A-F grading with hard-gate caps, zero-drift Keep-Alive P50 engine, 11 AI/search crawlers, mobile trap detection, RAG chunk simulator, Princeton GEO citability, Fix-Pack generator, powered by your configured DSH LLM.",
+    "detail": "docs/DETAIL.md"
+  },
+  "tab": {
+    "title": "GEO Audit"
+  }
+}

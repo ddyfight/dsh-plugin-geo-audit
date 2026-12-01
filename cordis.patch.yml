@@ -1,0 +1,6 @@
+- insert:
+    - id: geo-audit-panel
+      name: 'dsh-plugin-geo-audit'
+      config:
+        maxSitemapUrls: 500
+        concurrency: 5

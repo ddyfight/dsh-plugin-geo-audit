@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "GEO 官网体检专家",
+    "description": "面向国内外主流 AI 生态的五维权威 GEO 官网技术体检与诊断工作台：严格 A–F 红线熔断标尺、Keep-Alive P50 零漂移引擎、11 大 AI/搜索爬虫矩阵、移动端吞内页侦测、Sitemap 预渲染巡检、RAG 切块模拟、即用修复代码包，自动复用 DSH 已有模型配置。",
+    "detail": "docs/DETAIL.md"
+  },
+  "tab": {
+    "title": "GEO 体检"
+  }
+}
