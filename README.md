@@ -5,7 +5,7 @@
 <h1 align="center">GEO 官网体检专家 (dsh-plugin-geo-audit)</h1>
 
 <p align="center">
-  <strong>面向国内外主流 AI 搜索引擎的权威五维 GEO 官网技术体检与增长工作台 · DeepSeek Harness 原生插件</strong>
+  <strong>用实测证据做五维 GEO 体检与 AI 诊断 · DeepSeek Harness 原生插件</strong>
 </p>
 
 <p align="center">
@@ -28,12 +28,14 @@
 
 传统的 SEO 工具只看传统搜索指标，很难发现 AI 爬虫时代最致命的隐形暗雷。**`dsh-plugin-geo-audit`** 融合 **Princeton/KDD 2024 GEO 实证标准 × RAG 语义切块工程 × Google E-E-A-T 与 Schema 实体图谱 × `llmstxt.org` 协议 × 国内外六大 AI 生态召回特征**，只需输入网址，即可完成从 **底层抓包定位 → 严格五维打分 → AI 模拟召回 → 即插即用修复代码交付** 的全闭环。
 
+输入网址后，工作台先抓取页面并完成五维规则体检，再由 DSH 模型结合实测证据解释问题、排定整改优先级，并给出可执行的修改示例。**AI 诊断是默认工作流，不需要另配 API Key。**
+
 ### 核心亮点
 
 - **零额外 API Key，原生复用 DSH 模型**：通过 DeepSeek Harness 官方 `ctx.get('llm')` 与 `agentDefaultModel` 服务自动导入你已配置的全部模型，零重复配置。
-- **零第三方运行时依赖**：纯 Node.js 原生 ESM 实现，安装不到 1 秒，100% 本地运行，无任何外传遥测。
+- **零第三方运行时依赖**：纯 Node.js 原生 ESM。抓取与规则分析在运行 DSH 的机器上执行；AI 诊断走 DSH 已配置的模型，详见[隐私与安全说明](#隐私与安全说明)。
 - **严苛 A–F 熔断评分体系**：拒绝“人人 80 分”的虚高打分，内置维度硬封顶、P0/P1 叠加扣分与总分红线熔断，并透明展示 `scoreBreakdown` 扣分审计轨。
-- **零漂移确定性引擎（v2.1）**：全链路保序采样 + 字典序排序 + Keep-Alive 长连接预热 7 次采样 P50 中位数 TTFB + 指数退避重试，连续多次检测同一官网得分 100% 稳定一致。
+- **稳定采样与可复核评分（v2.1）**：保序并发、稳定排序、Keep-Alive 预热后多次采样取 P50 TTFB，以及指数退避重试。相同输入按同一规则评分；页面响应或网络表现变化时，复测结果也可能变化。
 - **专抓四大隐形 GEO 暗雷**：
   1. **移动端 UA 吞内页**：实测 `Bytespider`（豆包默认移动爬虫）与百度移动爬虫抓取内页是否被 Nginx/H5 分流规则静默退回首页。
   2. **Sitemap 预渲染覆盖率全量轻扫**：Range 切片并发巡检全站 Sitemap，精准揪出未预渲染回退首页的假 200 页面与脏 URL。
@@ -114,7 +116,7 @@ dsh plugin --profile web add "github:ddyfight/dsh-plugin-geo-audit#main"
 | `geo_audit_site` | 全站五维权威 GEO 体检（支持 `full` 全量与 `quick` 快速模式） |
 | `geo_audit_page` | 单页深度 RAG 切块、Princeton 可引用度与 PC/移动 UA 对照调试 |
 | `geo_audit_compare` | 2–5 个官网五维 + 六大 AI 平台横向竞品对比 |
-| `geo_audit_simulate` | 复用 DSH 模型执行真实 AI 搜索引擎 RAG 召回与幻觉风险模拟评测 |
+| `geo_audit_simulate` | 复用 DSH 模型，根据实测页面样本模拟 RAG 召回与误读风险；不代表目标引擎的真实排名或引用结果 |
 | `geo_audit_fixpack` | 自动生成并导出 5 份定制化即用修复代码包 |
 | `geo_audit_export` | 导出 Markdown + 带 SVG 五维雷达图的独立可视化 HTML 交付报告 |
 
@@ -122,7 +124,9 @@ dsh plugin --profile web add "github:ddyfight/dsh-plugin-geo-audit#main"
 
 ## 隐私与安全说明
 
-- **100% 本地运行**：所有 HTTP 抓取与 HTML 分析均在你的本机完成，检测结果与导出报告仅保存在本地 `~/.dsh/geo-audit-panel/`，不向任何第三方服务器上传数据。
+- **抓取与规则分析在 DSH 主机执行**：插件向目标网站发起 HTTP 请求，在运行 DSH 的机器上解析页面、计算规则评分，并把插件的检测历史和导出报告写入 `~/.dsh/geo-audit-panel/`。该路径位于 DSH 主机，不一定是打开工作台的设备。
+- **默认自动做 AI 诊断**：工作台默认勾选「检测完成后自动调用 DSH 模型生成五维诊断报告」。诊断会通过 DSH 把目标 URL、审计发现和证据（含部分页面文本或 RAG 样本），以及你填写的关注重点（如有）发给模型。使用召回模拟或多轮追问时，相应模型请求也可能包含页面样本、问题与追问历史。
+- **模型接收方由 DSH 配置决定**：优先使用工作台选定的模型，必要时可能回退到 DSH 当前默认模型。若配置的是远程模型，请在提交内部页面或敏感内容前确认相关提供方的数据处理条款。只做规则体检时，可在工作台取消上述复选框，不再点手动诊断、召回模拟或追问；`/geo` 命令仍会尝试自动诊断。
 - **零凭据读取**：严格通过 DeepSeek Harness 官方 `ctx.get('llm')` 服务接口调用已配置的模型，绝不直接读取本地 `.credentials.yaml` 或任何密钥文件。
 - **宿主鉴权复用**：全部 `/geo-audit/*` API 路由均接入 DSH `connection.requestRejection` 鉴权守卫。
 
