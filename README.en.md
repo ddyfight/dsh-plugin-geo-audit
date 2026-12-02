@@ -5,7 +5,7 @@
 <h1 align="center">GEO Site Auditor (dsh-plugin-geo-audit)</h1>
 
 <p align="center">
-  <strong>Authoritative 5-Pillar GEO (Generative Engine Optimization) Website Auditor & AI Workbench for DeepSeek Harness</strong>
+  <strong>Evidence-Based 5-Pillar GEO Audits & AI Diagnosis for DeepSeek Harness</strong>
 </p>
 
 <p align="center">
@@ -28,12 +28,14 @@
 
 It combines **Princeton/KDD 2024 GEO research signals**, **RAG semantic chunking simulation**, **Google E-E-A-T & JSON-LD `@id` entity graph analysis**, **`llmstxt.org` compliance validation**, and **11 real-world search/AI crawler probes** — while natively reusing your existing DeepSeek Harness LLM configuration with **zero extra API keys**.
 
+Enter a URL to collect technical evidence across five pillars. By default, the workbench then uses your DSH model to explain the findings, prioritize fixes, and suggest concrete changes. **AI diagnosis is part of the default workflow, with no separate API key required.**
+
 ### Key Features
 
 - **Native DSH LLM Reuse (Zero Extra Keys)**: Integrates directly with DSH's `ctx.get('llm')` and `agentDefaultModel` services to power AI diagnosis, simulated RAG retrieval tests, and multi-turn follow-up Q&A.
-- **Zero Runtime Dependencies**: Pure Node.js ESM (`>=20.0.0`), installs instantly, runs 100% locally with zero external telemetry.
+- **Zero Runtime Dependencies**: Pure Node.js ESM (`>=20.0.0`). Crawling and rule-based analysis run on the DSH host; AI diagnosis uses your configured DSH model. See [Privacy & Security](#privacy--security).
 - **Strict A–F Grading & Hard-Gate Caps**: Consulting-grade strict rubric (`A 90–100`, `B 75–89`, `C 55–74`, `D 35–54`, `F 0–34`) with pillar caps, stacked P0/P1 deductions, total hard caps, and a transparent `scoreBreakdown` audit trail.
-- **Zero-Drift Deterministic Engine (v2.1)**: Strict order-preserving `mapPool`, lexicographical sorting, W3C-style Keep-Alive warmed-up 7-sample P50 median TTFB, and exponential-backoff retries ensure consecutive audits of the same site produce identical, reproducible results.
+- **Stable Sampling & Reproducible Scoring (v2.1)**: Order-preserving concurrency, stable sorting, Keep-Alive warm-up and repeated P50 TTFB sampling, and exponential-backoff retries. The same inputs are scored by the same rules; changes in page responses or network conditions can change the results.
 - **Detects 4 Hidden AI-Search Blockers**:
   1. **Mobile UA Inner-Page Fallback Trap**: Detects when mobile AI crawlers (such as `Bytespider` or mobile `Baiduspider`) request inner pages and silently receive the homepage HTML instead.
   2. **Full Sitemap Prerender Coverage Scan**: Uses lightweight HTTP Range probes to identify un-prerendered SPA URLs falling back to homepage HTML and dirty URLs.
@@ -82,7 +84,7 @@ dsh plugin --profile web add "github:ddyfight/dsh-plugin-geo-audit#main"
   - `geo_audit_site` — Full or quick 5-pillar site audit
   - `geo_audit_page` — Single-page RAG chunking, citability & PC vs Mobile UA inspector
   - `geo_audit_compare` — Side-by-side 5-pillar benchmark for 2–5 websites
-  - `geo_audit_simulate` — LLM-driven RAG retrieval & hallucination risk simulation with Before→After rewrites
+  - `geo_audit_simulate` — LLM-driven retrieval and misinterpretation simulation with before/after rewrites; not a measurement of live search rankings or citations
   - `geo_audit_fixpack` — Generate & export 5 tailored remediation code files
   - `geo_audit_export` — Export Markdown + standalone SVG radar HTML report
 
@@ -90,7 +92,9 @@ dsh plugin --profile web add "github:ddyfight/dsh-plugin-geo-audit#main"
 
 ## Privacy & Security
 
-- **100% Local**: All crawling, analysis, and storage (`~/.dsh/geo-audit-panel/`) happen locally on your machine. No external telemetry.
+- **Crawling and rule-based analysis run on the DSH host**: The plugin makes HTTP requests to the target site, then parses and scores the responses on the machine running DSH. The plugin saves audit history and exported reports to `~/.dsh/geo-audit-panel/` on that host, which may differ from the device opening the workbench.
+- **AI diagnosis runs automatically by default**: When the workbench's automatic diagnosis checkbox is on, DSH sends the target URL, audit findings and evidence (including selected page text or RAG excerpts), and any focus note to the model. Retrieval simulation and follow-up requests may also include page samples, your question, and prior turns.
+- **The recipient depends on your DSH model configuration**: The workbench tries the selected model first and may fall back to the current DSH default. For remote models, review the relevant providers' data-handling policies before submitting internal pages or sensitive content. To run only the rule-based audit in the workbench, uncheck automatic diagnosis and skip manual diagnosis, retrieval simulation, and follow-up Q&A. The `/geo` command still attempts automatic diagnosis.
 - **No Credential File Access**: Calls models exclusively via DSH's official `ctx.get('llm')` host service; never reads `.credentials.yaml`.
 - **Host Auth Integration**: All `/geo-audit/*` HTTP routes enforce DSH `connection.requestRejection`.
 
